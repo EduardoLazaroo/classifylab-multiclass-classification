@@ -1,0 +1,3 @@
+Versao,Acuracia,F1-Score (Macro)
+Random Forest (Padrao),0.9217774513404333,0.9341136410041989
+Random Forest (Otimizado),0.9199412412780023,0.9322717987221762
