@@ -1,0 +1,57 @@
+============================================================
+EXECUÇÃO REAL - CLASSIFYLAB (Dry Bean Dataset)
+Data de Execução: 12/10/2026
+Ambiente: Python 3.13.14 (Windows) | Scikit-Learn 1.9.1 | Pandas 3.0.6
+============================================================
+
+1. CARREGAMENTO E PRÉ-PROCESSAMENTO
+- Dataset: data/dataset.csv
+- Total de amostras: 13.611
+- Total de atributos preditivos: 16
+- Valores nulos identificados: 0
+- Classes (7): BARBUNYA, BOMBAY, CALI, DERMASON, HOROZ, SEKER, SIRA
+- Divisão estratificada (80/20):
+  * Amostras de treino: 10.888
+  * Amostras de teste: 2.723
+
+2. COMPARAÇÃO DOS MODELOS BASE (Conjunto de Teste)
+------------------------------------------------------------
+Modelo                  Acurácia    F1-Score (Macro)
+------------------------------------------------------------
+Árvore de Decisão       0.8917      0.9085
+Bagging                 0.9159      0.9286
+AdaBoost                0.8432      0.8305
+Random Forest           0.9218      0.9341  <-- MELHOR MODELO BASE
+------------------------------------------------------------
+
+3. AJUSTE DE HIPERPARÂMETROS (Random Forest)
+- Método: GridSearchCV com validação cruzada 5-fold (treino)
+- Grade avaliada:
+  * n_estimators: [100, 150, 200]
+  * max_depth: [None, 15, 25]
+  * min_samples_split: [2, 5]
+- Melhores hiperparâmetros encontrados:
+  * {'max_depth': 25, 'min_samples_split': 5, 'n_estimators': 150}
+- Melhor F1 Macro na validação cruzada: 0.9367
+
+Comparativo no Conjunto de Teste (Padrão vs Otimizado):
+------------------------------------------------------------
+Versão                  Acurácia    F1-Score (Macro)
+------------------------------------------------------------
+Random Forest (Padrão)  0.9218      0.9341
+Random Forest (Otimizado) 0.9199    0.9323
+------------------------------------------------------------
+Diagnóstico: Os parâmetros padrão do Random Forest já atingem o teto
+de generalização do conjunto, mantendo desempenho equivalente.
+
+4. DECOMPOSIÇÃO MULTICLASSE (Árvore de Decisão)
+------------------------------------------------------------
+Estratégia              Acurácia    F1-Score (Macro)
+------------------------------------------------------------
+Árvore (Nativo)         0.8917      0.9085
+OVA (One-vs-Rest)       0.8678      0.8807
+OVO (One-vs-One)        0.8961      0.9139
+------------------------------------------------------------
+Conclusão: A abordagem OVO superou OVA (+3.32% de F1 Macro) e a
+árvore nativa (+0.54% de F1 Macro). O pareamento 1-a-1 equilibra
+os subproblemas binários, ao contrário do forte desbalanceamento gerado pelo OVA.

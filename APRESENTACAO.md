@@ -11,9 +11,10 @@ O ClassifyLab e um experimento educacional de classificacao multiclasse com o co
 ## Evidencias visuais recomendadas
 
 1. Distribuicao das classes do dataset.
-2. Tabela ou grafico de metricas por modelo.
-3. Comparacao OVA versus OVO.
-4. Arquivos CSV gerados ao fim da execucao.
+2. Tabela ou grafico de metricas por modelo (`evidencias/comparativo_modelos_base.png`).
+3. Comparacao OVA versus OVO (`evidencias/comparativo_decomposicao.png`).
+4. Matriz de confusao do modelo campeao (`evidencias/matriz_confusao_random_forest.png`).
+5. Relatorio Executivo Word diagramado (`ClassifyLab_Relatorio_Publicacao.docx`).
 
 ## Prompt para imagem complementar
 

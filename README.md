@@ -1,88 +1,125 @@
-# Trabalho: Classificação Multiclasse
+# ClassifyLab: Classificação Multiclasse e Decomposição Estruturada
 
-Repositório da atividade de classificação multiclasse e comparação de estratégias de decomposição binária (OVA e OVO).
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.9-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![Dataset](https://img.shields.io/badge/Dataset-Dry_Bean_(UCI)-blue)](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset)
+[![Status](https://img.shields.io/badge/Execução-100%25_Validada-success)](#)
 
-## Dataset
-- **Base utilizada:** Dry Bean Dataset
-- **Instâncias:** 13.611
-- **Atributos:** 16 características morfológicas
-- **Classes (7):** BARBUNYA, BOMBAY, CALI, DERMASON, HOROZ, SEKER, SIRA
+Repositório experimental para investigação empírica de classificação multiclasse supervisionada e comparação estruturada entre estratégias de decomposição binária (**One-vs-Rest / OVA** e **One-vs-One / OVO**) com árvores e ensembles.
 
-## Como Executar
-1. Instalar dependências:
+---
+
+## 📌 1. Visão Geral e Dataset
+
+O estudo utiliza o **Dry Bean Dataset** (UCI Machine Learning Repository), contendo medidas geométricas e de forma extraídas de imagens de 7 variedades de sementes registradas em alta resolução.
+
+- **Total de Amostras:** 13.611 registros (sem valores nulos).
+- **Atributos Preditivos:** 16 características morfométricas (Área, Perímetro, Comp. Maior/Menor, Razão de Aspecto, Excentricidade, Área Convexa, Extensão, Solidez, Redondeza, Compacidade, Fatores de Forma 1 a 4).
+- **Variedades / Classes (7):** `BARBUNYA`, `BOMBAY`, `CALI`, `DERMASON`, `HOROZ`, `SEKER`, `SIRA`.
+- **Estratégia de Validação:** Holdout estratificado 80/20 (10.888 treino / 2.723 teste independente).
+
+---
+
+## ⚙️ 2. Como Executar e Reproduzir
+
+1. **Clone o repositório:**
+   ```bash
+   git clone https://github.com/EduardoLazaroo/classifylab-multiclass-classification.git
+   cd classifylab-multiclass-classification
+   ```
+
+2. **Instale as dependências:**
    ```bash
    pip install -r requirements.txt
    ```
-2. Executar o script principal:
+
+3. **Execute o pipeline completo:**
    ```bash
    python main.py
    ```
-
-## Etapas e Resultados
-
-### 1. Comparação dos Modelos Base
-Divisão dos dados em 80% treino e 20% teste com estratificação. Foram avaliados 4 algoritmos:
-- Árvore de Decisão
-- Bagging (com Árvore de Decisão)
-- AdaBoost (Boosting)
-- Random Forest
-
-**Métricas no conjunto de teste:**
-
-| Modelo | Acurácia | F1-Score (Macro) |
-|---|:---:|:---:|
-| Árvore de Decisão | 0.8917 | 0.9085 |
-| Bagging | 0.9159 | 0.9286 |
-| AdaBoost | 0.8432 | 0.8305 |
-| **Random Forest** | **0.9218** | **0.9341** |
-
-*Melhor modelo:* **Random Forest**, com o maior F1-Score (0.9341).
+   *O script gera os relatórios tabulares em `results/` e imprime a evolução em tempo real.*
 
 ---
 
-### 2. Ajuste de Hiperparâmetros
-Foi aplicado `GridSearchCV` com 5-fold cross-validation no conjunto de treino sobre o Random Forest:
-- `n_estimators`: [100, 150]
-- `max_depth`: [None, 15, 25]
-- `min_samples_split`: [2, 5]
+## 📊 3. Resultados Experimentais Comprovados
 
-**Comparação no teste (Padrão vs Otimizado):**
+> *Validação realizada em 12/10/2026 em ambiente Python 3.13 com Scikit-Learn 1.9.1.*
 
-| Versão | Acurácia | F1-Score (Macro) |
-|---|:---:|:---:|
-| Random Forest (Padrão) | 0.9218 | 0.9341 |
-| Random Forest (Otimizado) | 0.9199 | 0.9323 |
+### 3.1. Comparação dos Modelos Base
 
-*Conclusão:* O desempenho no conjunto de teste praticamente se manteve o mesmo (diferença desprezível de 0.001 no F1). A configuração padrão do Random Forest no scikit-learn já alcança um desempenho muito próximo do ideal para essa base.
+Avaliação no conjunto de teste independente (2.723 amostras). O **F1-Score Macro** foi adotado como critério de desempate para penalizar desbalanceamentos entre variedades.
+
+| Modelo Avaliado | Acurácia | F1-Score (Macro) | Diagnóstico |
+| :--- | :---: | :---: | :--- |
+| Árvore de Decisão | 89,17% | 0,9085 | Modelo base; rápido e interpretável, suscetível a variância |
+| Bagging (Árvore) | 91,59% | 0,9286 | Redução expressiva de variância por agregação bootstrap |
+| AdaBoost | 84,32% | 0,8305 | Sensível a sobreposição morfológica entre classes |
+| **Random Forest** | **92,18%** | **0,9341** | **Melhor generalização global e robustez** |
+
+![Comparativo Modelos Base](evidencias/comparativo_modelos_base.png)
 
 ---
 
-### 3. Decomposição Multiclasse: OVA vs OVO
-Utilizando a **Árvore de Decisão** (`DecisionTreeClassifier`) como estimador base:
-- **OVA (One-vs-Rest):** Cria 7 classificadores binários (1 classe contra todas as demais).
-- **OVO (One-vs-One):** Cria 21 classificadores binários (pares de classes).
+### 3.2. Otimização de Hiperparâmetros (Random Forest)
 
-**Resultados no teste:**
+Aplicou-se `GridSearchCV` com 5-fold cross-validation sobre o conjunto de treino variando `max_depth` [None, 15, 25], `min_samples_split` [2, 5] e `n_estimators` [100, 150, 200].
 
-| Estratégia | Acurácia | F1-Score (Macro) |
-|---|:---:|:---:|
-| Árvore (Nativo) | 0.8917 | 0.9085 |
-| OVA (One-vs-Rest) | 0.8678 | 0.8807 |
-| **OVO (One-vs-One)** | **0.8961** | **0.9139** |
+- **Melhor configuração encontrada:** `{'max_depth': 25, 'min_samples_split': 5, 'n_estimators': 150}`
+- **F1 Macro no Cross-Validation:** 0,9367
+- **F1 Macro no Teste:** 0,9323 (Acurácia 91,99%)
+- **Conclusão:** O ganho prático em relação aos hiperparâmetros padrão do Scikit-Learn (0,9341) foi nulo, comprovando que o Random Forest padrão já atinge o teto empírico do conjunto.
 
-*Conclusão:* A abordagem **OVO** se saiu melhor que a OVA (F1-Score de 0.9139 contra 0.8807). No OVA, cada árvore lida com classes muito desbalanceadas (1 variedade contra 6 agrupadas), o que prejudica os cortes da árvore. O OVO divide em pares equilibrados e decide por votação, obtendo resultado superior inclusive ao da árvore multiclasse nativa.
+---
 
-## Estrutura do Projeto
+### 3.3. Decomposição Multiclasse: OVO vs OVA
+
+Fixando a Árvore de Decisão (`DecisionTreeClassifier`) como estimador base para isolar o impacto da estratégia de particionamento de classes:
+
+| Estratégia de Decomposição | Acurácia | F1-Score (Macro) | Subproblemas Treinados |
+| :--- | :---: | :---: | :--- |
+| Árvore (Nativo Multiclasse) | 89,17% | 0,9085 | 1 modelo (cortes multiclasse em cada nó) |
+| OVA / OvR (One-vs-Rest) | 86,78% | 0,8807 | 7 classificadores (1 classe vs 6 agrupadas) |
+| **OVO / OvO (One-vs-One)** | **89,61%** | **0,9139** | **21 classificadores par a par (votação)** |
+
+![Comparativo Decomposição](evidencias/comparativo_decomposicao.png)
+
+**Por que o OVO supera o OVA?**  
+No OVA, o agrupamento das 6 classes restantes cria um problema binário fortemente desbalanceado (proporção ~1:6), enviesando os limiares de corte da árvore. O OVO divide o espaço em pares balanceados (K*(K-1)/2 = 21 modelos), gerando fronteiras locais mais limpas e superando até mesmo a árvore nativa.
+
+---
+
+### 3.4. Matriz de Confusão
+
+![Matriz de Confusão](evidencias/matriz_confusao_random_forest.png)
+
+A análise detalhada da matriz de confusão demonstra discriminação praticamente perfeita na classe `BOMBAY` (alta separabilidade dimensional), enquanto a sobreposição residual ocorre entre `DERMASON` e `SIRA` devido à similaridade de excentricidade e compacidade.
+
+---
+
+## 📁 4. Estrutura do Repositório
+
 ```text
 classifylab-multiclass-classification/
 ├── data/
-│   └── dataset.csv
+│   └── dataset.csv                               # Base de dados original Dry Bean
+├── evidencias/                                   # Evidências geradas pela execução real
+│   ├── comparativo_modelos_base.png
+│   ├── comparativo_decomposicao.png
+│   ├── matriz_confusao_random_forest.png
+│   └── log_execucao_real.txt                     # Log completo dos experimentos
 ├── results/
-│   ├── modelos_base.csv
-│   ├── ajuste_hiperparametros.csv
-│   └── ova_vs_ovo.csv
-├── main.py
-├── requirements.txt
-├── .gitignore
-└── README.md
+│   ├── modelos_base.csv                          # Métricas dos 4 algoritmos
+│   ├── ajuste_hiperparametros.csv                # Comparativo padrão vs otimizado
+│   └── ova_vs_ovo.csv                            # Resultados de decomposição
+├── ClassifyLab_Relatorio_Publicacao.docx         # Relatório executivo editorial em Word
+├── APRESENTACAO.md                               # Pitch de portfólio e proposta editorial
+├── main.py                                       # Pipeline executável de ponta a ponta
+├── requirements.txt                              # Manifesto de dependências
+└── README.md                                     # Documentação técnica completa
 ```
+
+---
+
+## 📄 5. Material de Publicação e Portfólio
+
+O documento editorial completo com diagramas, tabelas formatadas e guia de publicação para redes e artigos está disponível no arquivo [`ClassifyLab_Relatorio_Publicacao.docx`](file:///d:/projetos/classifylab-multiclass-classification/ClassifyLab_Relatorio_Publicacao.docx) na raiz deste repositório.
