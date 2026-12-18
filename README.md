@@ -3,9 +3,28 @@
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.9-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Dataset](https://img.shields.io/badge/Dataset-Dry_Bean_(UCI)-blue)](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset)
-[![Status](https://img.shields.io/badge/Execução-100%25_Validada-success)](#)
+[![License](https://img.shields.io/badge/Licença-MIT-green)](LICENSE)
 
 Repositório experimental para investigação empírica de classificação multiclasse supervisionada e comparação estruturada entre estratégias de decomposição binária (**One-vs-Rest / OVA** e **One-vs-One / OVO**) com árvores e ensembles.
+
+> Contexto: trabalho acadêmico de Aprendizado de Máquina (classificação multiclasse supervisionada), desenvolvido em 2026.
+
+## Sobre
+
+Problemas com muitas classes podem ser resolvidos de duas formas: com algoritmos que tratam todas as classes de uma vez (como árvores de decisão e seus ensembles) ou decompondo o problema em vários classificadores binários. Este projeto compara as duas abordagens em um mesmo conjunto de dados real, com protocolo de avaliação fixo e reprodutível.
+
+O pipeline em `main.py` faz, em sequência: carregamento e divisão estratificada 80/20, treino e comparação de quatro modelos (Árvore de Decisão, Bagging, AdaBoost e Random Forest), ajuste de hiperparâmetros do melhor modelo com `GridSearchCV` e, por fim, a comparação entre a árvore nativa multiclasse e as decomposições One-vs-Rest e One-vs-One. O critério principal é o **F1-Score macro**, que pesa igualmente todas as classes.
+
+Todas as aleatoriedades usam `random_state=42`, e as tabelas finais são salvas em `results/` para consulta sem precisar reexecutar.
+
+## Tecnologias
+
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | Python 3 |
+| Modelagem | scikit-learn (DecisionTree, Bagging, AdaBoost, RandomForest, OneVsRest, OneVsOne, GridSearchCV) |
+| Dados | pandas, NumPy |
+| Dataset | Dry Bean Dataset (UCI) — `data/dataset.csv` |
 
 ---
 
@@ -28,8 +47,10 @@ O estudo utiliza o **Dry Bean Dataset** (UCI Machine Learning Repository), conte
    cd classifylab-multiclass-classification
    ```
 
-2. **Instale as dependências:**
+2. **Crie um ambiente virtual e instale as dependências:**
    ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate      # Windows: .venv\Scripts\activate
    pip install -r requirements.txt
    ```
 
@@ -37,7 +58,11 @@ O estudo utiliza o **Dry Bean Dataset** (UCI Machine Learning Repository), conte
    ```bash
    python main.py
    ```
-   *O script gera os relatórios tabulares em `results/` e imprime a evolução em tempo real.*
+   *O script gera os relatórios tabulares em `results/` e imprime a evolução em tempo real. A execução completa leva cerca de 2 minutos em um notebook comum (o `GridSearchCV` é a etapa mais demorada).*
+
+   > Versões diferentes do scikit-learn podem alterar a terceira ou quarta casa decimal das métricas (por exemplo, F1 macro do Random Forest 0,9341 com scikit-learn 1.9.1 e 0,9325 com 1.10.0). As conclusões não mudam.
+
+   Os gráficos em `evidencias/` são materiais de apoio gerados a partir desses resultados; o `main.py` produz apenas as tabelas CSV e o log no terminal.
 
 ---
 
@@ -62,7 +87,7 @@ Avaliação no conjunto de teste independente (2.723 amostras). O **F1-Score Mac
 
 ### 3.2. Otimização de Hiperparâmetros (Random Forest)
 
-Aplicou-se `GridSearchCV` com 5-fold cross-validation sobre o conjunto de treino variando `max_depth` [None, 15, 25], `min_samples_split` [2, 5] e `n_estimators` [100, 150, 200].
+Aplicou-se `GridSearchCV` com 5-fold cross-validation sobre o conjunto de treino variando `max_depth` [None, 15, 25], `min_samples_split` [2, 5] e `n_estimators` [100, 150] (grade definida em `main.py`).
 
 - **Melhor configuração encontrada:** `{'max_depth': 25, 'min_samples_split': 5, 'n_estimators': 150}`
 - **F1 Macro no Cross-Validation:** 0,9367
@@ -122,4 +147,14 @@ classifylab-multiclass-classification/
 
 ## 📄 5. Material de Publicação e Portfólio
 
-O documento editorial completo com diagramas, tabelas formatadas e guia de publicação para redes e artigos está disponível no arquivo [`ClassifyLab_Relatorio_Publicacao.docx`](file:///d:/projetos/classifylab-multiclass-classification/ClassifyLab_Relatorio_Publicacao.docx) na raiz deste repositório.
+O documento editorial completo com diagramas, tabelas formatadas e guia de publicação para redes e artigos está disponível no arquivo [`ClassifyLab_Relatorio_Publicacao.docx`](ClassifyLab_Relatorio_Publicacao.docx) na raiz deste repositório. O texto de apresentação para portfólio está em [`APRESENTACAO.md`](APRESENTACAO.md).
+
+---
+
+## Autor
+
+**Eduardo Lázaro** — [GitHub](https://github.com/EduardoLazaroo) · [LinkedIn](https://www.linkedin.com/in/eduardo-lazaro666/)
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
