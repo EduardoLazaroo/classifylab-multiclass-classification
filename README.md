@@ -1,5 +1,7 @@
 # ClassifyLab: Classificação Multiclasse e Decomposição Estruturada
 
+![ClassifyLab: Classificação Multiclasse e Decomposição Estruturada](docs/thumbnail.webp)
+
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.9-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Dataset](https://img.shields.io/badge/Dataset-Dry_Bean_(UCI)-blue)](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset)
